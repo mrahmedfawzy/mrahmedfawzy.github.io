@@ -209,13 +209,14 @@ const STAGES=[
  {id:"prep",name:"Preparatory",ar:"المرحلة الإعدادية",sub:"خطوة أقرب نحو التفوق",img:"prep",grad:"#c27ad0,#8a47b0",grades:["Prep 1","Prep 2","Prep 3"]},
  {id:"sec",name:"Secondary",ar:"المرحلة الثانوية",sub:"حقق هدفك .. واجتاز بتفوق",img:"sec",grad:"#ffb43a,#f58410",grades:["Secondary 1","Secondary 2","Secondary 3"]},
  {id:"gen",name:"Thanaweya Amma",ar:"الثانوية العامة",sub:"مستقبلك يبدأ من هنا",img:"gen",grad:"#2f9aa0,#165a63",grades:["Thanaweya Amma"]},
- {id:"story",name:"Stories",ar:"القصة",sub:"قصص مصورة بالشرح والكلمات",img:"prep",grad:"#ef6f6c,#c43d5a",grades:["Story Prep 1","Story Prep 2","Story Prep 3"]}
+ {id:"story",name:"Stories",ar:"القصة",sub:"قصص مصورة بالشرح والكلمات",img:"prep",grad:"#ef6f6c,#c43d5a",grades:["Story Prep 1","Story Prep 2","Story Prep 3"]},
+ {id:"exams",name:"Exams",ar:"الامتحانات",sub:"امتحان لكل صف · 30 دقيقة · يفتح 9 مساءً",img:"prep",grad:"#6b5bd6,#3b2a9b",grades:[],href:"x-exam-7k2/3-index.html"}
 ];
 const GRADES=STAGES.flatMap(x=>x.grades);
 const GAR={"Thanaweya Amma":"الثانوية العامة","Foundation":"مرحلة التأسيس من الصفر","Story Prep 1":"قصة الصف الأول الإعدادي","Story Prep 2":"قصة الصف الثاني الإعدادي","Story Prep 3":"قصة الصف الثالث الإعدادي","Primary 1":"الصف الأول الابتدائي","Primary 2":"الصف الثاني الابتدائي","Primary 3":"الصف الثالث الابتدائي","Primary 4":"الصف الرابع الابتدائي","Primary 5":"الصف الخامس الابتدائي","Primary 6":"الصف السادس الابتدائي","Prep 1":"الصف الأول الإعدادي","Prep 2":"الصف الثاني الإعدادي","Prep 3":"الصف الثالث الإعدادي","Secondary 1":"الصف الأول الثانوي","Secondary 2":"الصف الثاني الثانوي","Secondary 3":"الصف الثالث الثانوي"};
-const gradeOpts=sel=>STAGES.map(x=>`<optgroup label="${x.name}">${x.grades.map(g=>`<option ${g===sel?"selected":""}>${g}</option>`).join("")}</optgroup>`).join("");
+const gradeOpts=sel=>STAGES.filter(x=>x.grades.length).map(x=>`<optgroup label="${x.name}">${x.grades.map(g=>`<option ${g===sel?"selected":""}>${g}</option>`).join("")}</optgroup>`).join("");
 const stageOf=g=>STAGES.find(x=>x.grades.includes(g));
-const stageCard=x=>{const n=LESSONS.filter(l=>x.grades.includes(l.grade)).length;return `<div class="stagebar" style="background:linear-gradient(120deg,${x.grad})" onclick="go('courses',{stage:'${x.id}'})"><i class="shine"></i><div class="sbimg" style="background-image:url(${IMG[x.img]})"></div><div class="sbtxt"><b>${x.ar}</b><span>${x.sub}</span></div><span class="sbcnt">${n?n+" درس":"قريباً"}</span><span class="sbarr">›</span></div>`};
+const stageCard=x=>{const n=LESSONS.filter(l=>x.grades.includes(l.grade)).length;return `<div class="stagebar" style="background:linear-gradient(120deg,${x.grad})" onclick="${x.href?"location.href='"+x.href+"'":"go('courses',{stage:'"+x.id+"'})"}"><i class="shine"></i><div class="sbimg" style="background-image:url(${IMG[x.img]})"></div><div class="sbtxt"><b>${x.ar}</b><span>${x.sub}</span></div><span class="sbcnt">${x.href?"امتحان":n?n+" درس":"قريباً"}</span><span class="sbarr">›</span></div>`};
 const MAILDOM="gz-student.example.com";
 let QR={},me=null,LESSONS=[],PROG={},ANN=[],STUDENTS=[],ALLPROG=[],LEAD=[];
 let page="home",ctx={},navOpen=false,splashDone=false,EDIT=null;

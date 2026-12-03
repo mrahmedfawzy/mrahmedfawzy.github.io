@@ -21,9 +21,11 @@ input[type=text]{width:100%;padding:12px;border:2px solid #d6dbec;border-radius:
 .small{color:#667;font-size:14px}
 .row{display:flex;gap:10px}.row label{flex:1;border:2px solid #d6dbec;border-radius:10px;padding:10px;text-align:center;font-size:17px}
 .bar{position:sticky;top:0;background:#2f5bea;color:#fff;padding:8px 12px;font-size:15px;z-index:2;text-align:center}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input[type=text]{-webkit-user-select:text;user-select:text}@media print{body *{display:none!important}}#cover{display:none;position:fixed;inset:0;background:#1b2440;color:#fff;z-index:99;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:20px}.cov #cover{display:flex}.cov .wrap{visibility:hidden}
 </style>
 </head>
 <body>
+<div id="cover">⚠️ الامتحان مخفي. ارجع للصفحة وكمّل. خروجك من الصفحة بيتسجل ويوصل للمدرس.</div>
 <div class="bar" id="bar">Mr. Ahmed Fawzy</div>
 <div class="wrap" id="app"><div class="msg">جاري التحميل...</div></div>
 <script>
@@ -37,7 +39,7 @@ async function rpc(fn,body){const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:
 function msg(t){bar.textContent='Mr. Ahmed Fawzy';app.innerHTML='<div class="card msg">'+t+'</div>'}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function home(){
- app.innerHTML='<div class="card"><h1>الامتحان</h1><p class="small">مدة الامتحان 30 دقيقة من لحظة ما تبدأ، وبعدها بيتسلّم لوحده. 20 سؤال. مفيش درجة بتظهر بعد التسليم. اكتب اسمك وصفك قبل ما تبدأ.</p><h2>اسمك بالكامل</h2><input type="text" id="nm" maxlength="80" placeholder="اكتب اسمك الثلاثي" autocomplete="off"><h2 style="margin-top:14px">صفك</h2><div class="row"><label><input type="radio" name="g" value="prep1"> أولى إعدادي</label><label><input type="radio" name="g" value="prep2"> تانية إعدادي</label><label><input type="radio" name="g" value="prep3"> تالتة إعدادي</label></div><button class="btn" id="start">ابدأ الامتحان</button></div>';
+ app.innerHTML='<div class="card"><h1>الامتحان</h1><p class="small">⚠️ ممنوع تصوير الشاشة أو الخروج من الصفحة أو أي مساعدة، وبيتسجل. مدة الامتحان 30 دقيقة من لحظة ما تبدأ، وبعدها بيتسلّم لوحده. 20 سؤال. مفيش درجة بتظهر بعد التسليم. اكتب اسمك وصفك قبل ما تبدأ.</p><h2>اسمك بالكامل</h2><input type="text" id="nm" maxlength="80" placeholder="اكتب اسمك الثلاثي" autocomplete="off"><h2 style="margin-top:14px">صفك</h2><div class="row"><label><input type="radio" name="g" value="prep1"> أولى إعدادي</label><label><input type="radio" name="g" value="prep2"> تانية إعدادي</label><label><input type="radio" name="g" value="prep3"> تالتة إعدادي</label></div><button class="btn" id="start">ابدأ الامتحان</button></div>';
  document.getElementById('start').onclick=()=>begin();
 }
 function tok(){return Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)}
@@ -63,11 +65,11 @@ async function begin(resume){
  if(d.status==='bad_name'||d.status==='none'){alert('راجع الاسم');document.getElementById('start').disabled=false;return}
  run(exam,nm,d);
 }
-function run(exam,nm,d,pv){
+function run(exam,nm,d,pv){window.__live=!pv;
  const end=Date.now()+d.remaining*1000;
  const qs=d.questions.map(q=>({n:q.n,q:q.q,o:shuffle(q.options.map((t,i)=>({t,i})))}));
  const ans={};let done=false;
- let h='<div class="card"><h1>'+TITLES[exam]+'</h1><p class="small">'+esc(nm)+'</p></div>';
+ let h='<div class="card"><h1>'+TITLES[exam]+'</h1><p class="small">'+esc(nm)+'</p></div><div class="card" style="background:#fff3cd"><b>⚠️ تنبيه:</b> ممنوع تصوير الشاشة أو الخروج من الصفحة أو الاستعانة بأي مساعدة. خروجك من الصفحة بيتسجل ويوصل للمدرس.</div>';
  qs.forEach((q,k)=>{if(SECS[q.n])h+='<h2 style="margin:18px 4px 0">'+SECS[q.n]+'</h2>';
   h+='<div class="card"><div class="q">'+(k+1)+'. '+esc(q.q)+'</div>';
   q.o.forEach(o=>{h+='<label class="opt"><input type="radio" name="q'+q.n+'" value="'+o.i+'"> <span>'+esc(o.t)+'</span></label>'});h+='</div>'});
@@ -78,7 +80,7 @@ function run(exam,nm,d,pv){
   if(done)return;
   if(pv){clearInterval(tm);msg('معاينة فقط: مفيش تسليم ولا درجة.');done=true;return}
   if(!auto){const miss=qs.filter(q=>ans[q.n]===undefined).length;if(miss&&!confirm('فيه '+miss+' سؤال من غير إجابة. تسلّم برضه؟'))return;if(!confirm('تأكيد التسليم؟'))return}
-  done=true;clearInterval(tm);localStorage.removeItem('active');
+  done=true;window.__live=false;clearInterval(tm);localStorage.removeItem('active');
   for(let i=0;i<3;i++){try{const r=await rpc('submit_exam',{p_exam:exam,p_name:nm,p_answers:ans});
     if(r==='ok'||r==='duplicate'){msg('✅ تم تسليم الامتحان. شكراً يا '+esc(nm));return}
     if(r==='expired'){msg('انتهى الوقت.');return}break}catch(e){await new Promise(r=>setTimeout(r,1500))}}
@@ -91,6 +93,18 @@ function previewHome(){
  app.innerHTML='<div class="card"><h1>معاينة المدرس</h1><p class="small">دي معاينة بس: مفيش تسليم ومش بتتسجل في التقرير.</p><div class="row" style="flex-direction:column"><button class="btn" data-e="prep1">أولى إعدادي</button><button class="btn" data-e="prep2">تانية إعدادي</button><button class="btn" data-e="prep3">تالتة إعدادي</button></div></div>';
  app.querySelectorAll('button[data-e]').forEach(b=>b.onclick=async()=>{const d=await rpc('preview_exam',{p_exam:b.dataset.e,p_code:PCODE});if(d.status!=='open'){msg('كود المعاينة غلط');return}run(b.dataset.e,'(معاينة)',d,true)});
 }
+let away=false;
+function hide(){document.body.classList.add('cov')}
+function show(){document.body.classList.remove('cov')}
+function leave(){if(away)return;away=true;hide();if(window.__live){try{const a=JSON.parse(localStorage.getItem('active')||'null');if(a)rpc('log_blur',{p_exam:a.exam,p_name:a.nm,p_token:a.t}).catch(()=>{})}catch(e){}}}
+function back(){away=false;show()}
+document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
+window.addEventListener('blur',leave);window.addEventListener('focus',back);
+['contextmenu','copy','cut','paste','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='selectstart'&&e.target&&e.target.tagName==='INPUT')return;e.preventDefault()}));
+function flash(){hide();try{navigator.clipboard.writeText('')}catch(_){}setTimeout(()=>{if(!away)show()},1500)}
+document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();const c=e.ctrlKey||e.metaKey;if(k==='printscreen'||k==='f12'||(c&&['p','s','u','c','a','x','i','j'].includes(k))||(c&&e.shiftKey)){e.preventDefault();flash()}});
+document.addEventListener('keyup',e=>{if((e.key||'').toLowerCase()==='printscreen')flash()});
+window.addEventListener('beforeprint',hide);window.addEventListener('afterprint',()=>{if(!away)show()});
 if(PCODE){previewHome()}else{
 home();
 try{const a=JSON.parse(localStorage.getItem('active')||'null');if(a)begin(a)}catch(e){}

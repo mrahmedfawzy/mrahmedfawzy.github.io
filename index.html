@@ -204,6 +204,7 @@ const TERMS=["Term 1","Term 2"];
 const UNITS=["Unit 1","Unit 2","Unit 3","Unit 4","Unit 5","Unit 6"];
 const SECTIONS=["Story Videos","Vocabulary Videos","Grammar Explanation","Worksheets","Unit Exam"];
 const STAGES=[
+ {id:"att",name:"Attendance",ar:"الحضور والغياب",sub:"متابعة حضور وغياب الطلاب",img:"prep",grad:"#1fb58a,#0b7d63",grades:[],href:"x-att-w5r/2-t.html",badge:"حضور"},
  {id:"found",name:"Foundation from zero",ar:"مرحلة التأسيس من الصفر",sub:"ابدأ رحلتك في تعلم الإنجليزية",img:"found",grad:"#5dc0f5,#2d7fd6",grades:["Foundation"]},
  {id:"primary",name:"Primary",ar:"المرحلة الابتدائية",sub:"أساس قوي .. لمستقبل أفضل",img:"prim",grad:"#a3c92f,#5f9d1f",grades:["Primary 1","Primary 2","Primary 3","Primary 4","Primary 5","Primary 6"]},
  {id:"prep",name:"Preparatory",ar:"المرحلة الإعدادية",sub:"خطوة أقرب نحو التفوق",img:"prep",grad:"#c27ad0,#8a47b0",grades:["Prep 1","Prep 2","Prep 3"]},
@@ -216,7 +217,7 @@ const GRADES=STAGES.flatMap(x=>x.grades);
 const GAR={"Thanaweya Amma":"الثانوية العامة","Foundation":"مرحلة التأسيس من الصفر","Story Prep 1":"قصة الصف الأول الإعدادي","Story Prep 2":"قصة الصف الثاني الإعدادي","Story Prep 3":"قصة الصف الثالث الإعدادي","Primary 1":"الصف الأول الابتدائي","Primary 2":"الصف الثاني الابتدائي","Primary 3":"الصف الثالث الابتدائي","Primary 4":"الصف الرابع الابتدائي","Primary 5":"الصف الخامس الابتدائي","Primary 6":"الصف السادس الابتدائي","Prep 1":"الصف الأول الإعدادي","Prep 2":"الصف الثاني الإعدادي","Prep 3":"الصف الثالث الإعدادي","Secondary 1":"الصف الأول الثانوي","Secondary 2":"الصف الثاني الثانوي","Secondary 3":"الصف الثالث الثانوي"};
 const gradeOpts=sel=>STAGES.filter(x=>x.grades.length).map(x=>`<optgroup label="${x.name}">${x.grades.map(g=>`<option ${g===sel?"selected":""}>${g}</option>`).join("")}</optgroup>`).join("");
 const stageOf=g=>STAGES.find(x=>x.grades.includes(g));
-const stageCard=x=>{const n=LESSONS.filter(l=>x.grades.includes(l.grade)).length;return `<div class="stagebar" style="background:linear-gradient(120deg,${x.grad})" onclick="${x.href?"location.href='"+x.href+"'":"go('courses',{stage:'"+x.id+"'})"}"><i class="shine"></i><div class="sbimg" style="background-image:url(${IMG[x.img]})"></div><div class="sbtxt"><b>${x.ar}</b><span>${x.sub}</span></div><span class="sbcnt">${x.href?"امتحان":n?n+" درس":"قريباً"}</span><span class="sbarr">›</span></div>`};
+const stageCard=x=>{const n=LESSONS.filter(l=>x.grades.includes(l.grade)).length;return `<div class="stagebar" style="background:linear-gradient(120deg,${x.grad})" onclick="${x.href?"location.href='"+x.href+"'":"go('courses',{stage:'"+x.id+"'})"}"><i class="shine"></i><div class="sbimg" style="background-image:url(${IMG[x.img]})"></div><div class="sbtxt"><b>${x.ar}</b><span>${x.sub}</span></div><span class="sbcnt">${x.href?(x.badge||"امتحان"):n?n+" درس":"قريباً"}</span><span class="sbarr">›</span></div>`};
 const MAILDOM="gz-student.example.com";
 let QR={},me=null,LESSONS=[],PROG={},ANN=[],STUDENTS=[],ALLPROG=[],LEAD=[];
 let page="home",ctx={},navOpen=false,splashDone=false,EDIT=null;

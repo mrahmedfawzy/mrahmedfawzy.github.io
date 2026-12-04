@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>تسجيل الحضور | Mr. Ahmed Fawzy</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f6fb;color:#1b2440}.w{max-width:640px;margin:0 auto;padding:14px}h1{font-size:21px;margin:6px 0}.c{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 8px rgba(20,30,80,.07)}input,select{padding:10px;border:2px solid #d6dbec;border-radius:10px;font-size:16px;width:100%;margin:4px 0}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.b{border:0;border-radius:10px;padding:11px;font-size:16px;font-weight:700;color:#fff;background:#2f5bea}.b.g{background:#14894a}.b.r{background:#d23a3a}.b.x{background:#8a93ad}.b.s{padding:8px;font-size:14px}.gh{font-weight:800;margin:16px 4px 4px;color:#2f5bea}.st{border-top:1px solid #eef0f6;padding:10px 0}.nm{font-weight:700;font-size:17px}.tag{font-size:14px;margin:4px 0}.ok{color:#14894a}.no{color:#d23a3a}.hist{font-size:13px;color:#667;margin-top:6px}</style></head><body><div class="w">
+<h1>تسجيل الحضور</h1>
+<div class="c"><div class="row"><div>اليوم<input type="date" id="day"></div><div>الساعة<input type="time" id="tm"></div></div><div id="dw" style="font-weight:700"></div></div>
+<div class="c"><b>إضافة طالب</b><input id="nn" placeholder="اسم الطالب"><div class="row"><select id="gg"><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option></select><button class="b" onclick="add()">إضافة</button></div></div>
+<div id="list"></div></div>
+<script src="common.js"></script><script>
+const K=location.hash.slice(1);let S=[];const $=i=>document.getElementById(i);
+const n=cairoNow();$('day').value=n.date;$('tm').value=n.time;
+function dw(){const d=$('day').value;$('dw').textContent=d?dname(d)+(['الأحد','الثلاثاء','الخميس'].includes(dname(d))?'':' (مش يوم درس عادي)'):''}$('day').onchange=dw;dw();
+async function load(){try{S=await rpc('att_t_list',{p_key:K});draw()}catch(e){$('list').innerHTML='<div class="c">اللينك غير صحيح</div>'}}
+function draw(){const d=$('day').value;let h='',g='';for(const s of S){if(s.grp!==g){g=s.grp;h+='<div class="gh">'+esc(g)+'</div>'}
+const r=s.records.find(x=>x.day===d);
+const tag=r?(r.status==='present'?'<div class="tag ok">✅ حضر '+t12(r.arrive)+'</div>':'<div class="tag no">❌ غايب</div>'):'<div class="tag">لسه متسجلش</div>';
+h+='<div class="c st"><div class="nm">'+esc(s.name)+'</div>'+tag+'<div class="row"><button class="b g s" onclick="mk(\''+s.id+'\',\'present\')">حضر</button><button class="b r s" onclick="mk(\''+s.id+'\',\'absent\')">غاب</button><button class="b x s" onclick="mk(\''+s.id+'\',\'clear\')">مسح</button></div><div class="row" style="margin-top:8px"><button class="b s" onclick="cp(\''+s.token+'\')">نسخ لينك ولي الأمر</button><button class="b x s" onclick="rm(\''+s.id+'\')">حذف</button></div></div>'}
+$('list').innerHTML=h||'<div class="c">مفيش طلاب لسه، ضيف أول طالب</div>'}
+$('day').addEventListener('change',draw);
+async function mk(id,st){const d=$('day').value;if(!d)return;await rpc('att_t_mark',{p_key:K,p_id:id,p_day:d,p_status:st,p_arrive:$('tm').value});load()}
+async function add(){const v=$('nn').value.trim();if(!v)return;await rpc('att_t_add',{p_key:K,p_name:v,p_grp:$('gg').value});$('nn').value='';load()}
+async function rm(id){if(confirm('حذف الطالب وكل حضوره؟')){await rpc('att_t_del',{p_key:K,p_id:id});load()}}
+function cp(t){const u=location.origin+location.pathname.replace(/t\.html$/,'p.html')+'#'+t;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>alert('تم النسخ'),()=>prompt('انسخ اللينك',u))}
+load();
+</script></body></html>

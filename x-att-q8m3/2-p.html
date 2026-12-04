@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>حضور الطالب | Mr. Ahmed Fawzy</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f6fb;color:#1b2440}.w{max-width:560px;margin:0 auto;padding:16px}.hd{background:linear-gradient(135deg,#2f5bea,#6a3fe0);color:#fff;border-radius:18px;padding:20px;text-align:center}.hd small{opacity:.85}.hd h1{margin:6px 0;font-size:24px}.g{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 14px;margin-top:4px}.sum{display:flex;gap:10px;margin:12px 0}.sum div{flex:1;background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(20,30,80,.07)}.sum b{display:block;font-size:26px}.r{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:14px 16px;margin:8px 0;box-shadow:0 2px 8px rgba(20,30,80,.07)}.r span.d{font-size:13px;color:#667;display:block}.ok{color:#14894a;font-weight:700}.no{color:#d23a3a;font-weight:700}.msg{text-align:center;padding:40px 10px;font-size:18px}</style></head><body><div class="w" id="app"><div class="msg">جاري التحميل...</div></div>
+<script src="common.js"></script><script>
+(async()=>{const a=document.getElementById('app'),t=location.hash.slice(1);
+if(!t){a.innerHTML='<div class="msg">اللينك غير صحيح</div>';return}
+try{const d=await rpc('att_parent',{p_token:t});if(!d){a.innerHTML='<div class="msg">اللينك غير صحيح</div>';return}
+const p=d.records.filter(r=>r.status==='present').length,b=d.records.length-p;
+a.innerHTML='<div class="hd"><small>متابعة الحضور - Mr. Ahmed Fawzy</small><h1>'+esc(d.name)+'</h1><span class="g">'+esc(d.grp)+'</span></div><div class="sum"><div><b class="ok">'+p+'</b>حضور</div><div><b class="no">'+b+'</b>غياب</div></div>'+
+(d.records.length?d.records.map(r=>'<div class="r"><div><b>'+dname(r.day)+'</b><span class="d">'+r.day+'</span></div>'+(r.status==='present'?'<div class="ok">✅ حضر الساعة '+t12(r.arrive)+'</div>':'<div class="no">❌ غائب</div>')+'</div>').join(''):'<div class="msg">لسه مفيش حضور متسجل</div>')
+}catch(e){a.innerHTML='<div class="msg">حصل خطأ، حاول تاني</div>'}})();
+</script></body></html>
